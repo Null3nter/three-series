@@ -1,0 +1,32 @@
+# ThreeSeries Configuration
+# Core configuration for the 3 Series plugin ecosystem
+
+# Database configuration
+# Supported types: sqlite, mysql, mariadb
+database:
+  type: sqlite
+  sqlite:
+    file: "plugins/ThreeSeries/data.db"
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "threeseries"
+    username: "root"
+    password: ""
+    use-ssl: false
+  connection-pool:
+    max-pool-size: 10
+    min-idle: 2
+    connection-timeout: 30000
+    idle-timeout: 600000
+    max-lifetime: 1800000
+
+# Messaging configuration
+messaging:
+  prefix: "<gradient:#6366f1:#8b5cf6>[3Series]</gradient> "
+  broadcast-prefix: "<gradient:#f59e0b:#ef4444>[Broadcast]</gradient> "
+
+# Player data caching
+player-cache:
+  enabled: true
+  cache-expire-minutes: 30
