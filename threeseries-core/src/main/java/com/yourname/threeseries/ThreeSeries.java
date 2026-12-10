@@ -3,9 +3,11 @@ package com.yourname.threeseries;
 import com.yourname.threeseries.api.ThreeSeriesAPI;
 import com.yourname.threeseries.api.impl.ThreeSeriesAPIImpl;
 import com.yourname.threeseries.database.DatabaseManager;
+import com.yourname.threeseries.gui.GuiManager;
 import com.yourname.threeseries.player.PlayerManager;
 import com.yourname.threeseries.config.ConfigManager;
 import com.yourname.threeseries.util.Messenger;
+import com.yourname.threeseries.util.SoundManager;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -24,6 +26,8 @@ public final class ThreeSeries extends JavaPlugin {
     private PlayerManager playerManager;
     private ConfigManager configManager;
     private Messenger messenger;
+    private GuiManager guiManager;
+    private SoundManager soundManager;
 
     @Override
     public void onEnable() {
@@ -55,8 +59,12 @@ public final class ThreeSeries extends JavaPlugin {
         this.playerManager = new PlayerManager(this, databaseManager);
         playerManager.initialize();
 
+        // Initialize GUI and Sound managers
+        this.guiManager = new GuiManager(this);
+        this.soundManager = new SoundManager(this);
+
         // Initialize and register the API
-        this.api = new ThreeSeriesAPIImpl(this, databaseManager, playerManager, messenger, configManager);
+        this.api = new ThreeSeriesAPIImpl(this, databaseManager, playerManager, messenger, configManager, guiManager, soundManager);
         Bukkit.getServicesManager().register(
                 ThreeSeriesAPI.class,
                 api,
@@ -73,13 +81,8 @@ public final class ThreeSeries extends JavaPlugin {
     public void onDisable() {
         getLogger().info("Shutting down ThreeSeries Core...");
 
-        if (playerManager != null) {
-            playerManager.shutdown();
-        }
-
-        if (databaseManager != null) {
-            databaseManager.shutdown();
-        }
+        if (playerManager != null) playerManager.shutdown();
+        if (databaseManager != null) databaseManager.shutdown();
 
         Bukkit.getServicesManager().unregisterAll(this);
 
@@ -87,41 +90,17 @@ public final class ThreeSeries extends JavaPlugin {
         instance = null;
     }
 
-    /**
-     * Gets the singleton instance of the ThreeSeries core plugin.
-     *
-     * @return The ThreeSeries plugin instance, or null if not loaded
-     */
-    public static ThreeSeries getInstance() {
-        return instance;
-    }
+    public static ThreeSeries getInstance() { return instance; }
 
-    /**
-     * Gets the ThreeSeries API instance.
-     * This is the primary way for child plugins to access the API.
-     *
-     * @return The ThreeSeriesAPI instance
-     */
     public static ThreeSeriesAPI getAPI() {
-        if (instance == null) {
-            throw new IllegalStateException("ThreeSeries is not loaded yet!");
-        }
+        if (instance == null) throw new IllegalStateException("ThreeSeries is not loaded yet!");
         return instance.api;
     }
 
-    public DatabaseManager getDatabaseManager() {
-        return databaseManager;
-    }
-
-    public PlayerManager getPlayerManager() {
-        return playerManager;
-    }
-
-    public ConfigManager getConfigManager() {
-        return configManager;
-    }
-
-    public Messenger getMessenger() {
-        return messenger;
-    }
+    public DatabaseManager getDatabaseManager() { return databaseManager; }
+    public PlayerManager getPlayerManager() { return playerManager; }
+    public ConfigManager getConfigManager() { return configManager; }
+    public Messenger getMessenger() { return messenger; }
+    public GuiManager getGuiManager() { return guiManager; }
+    public SoundManager getSoundManager() { return soundManager; }
 }
