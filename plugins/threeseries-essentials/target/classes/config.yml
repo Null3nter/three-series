@@ -1,0 +1,15 @@
+essentials:
+  teleport:
+    countdown-seconds: 3
+    cooldown-seconds: 60
+  homes:
+    max: 5
+    vip-max: 10
+  warps: {}
+  spawn:
+    world: world
+    x: 0
+    y: 64
+    z: 0
+    yaw: 0
+    pitch: 0

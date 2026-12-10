@@ -1,0 +1,24 @@
+api-version: '1.21'
+name: ThreeSeriesChat
+version: '${version}'
+main: com.yourname.chat.ChatPlugin
+bootstrapper: com.yourname.chat.ChatBootstrap
+description: Chat formatting, hover cards, local/global channels, and @mentions
+author: YourName
+website: https://github.com/Null3nter/three-series
+dependencies:
+  server:
+    ThreeSeries:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    ThreeSeriesEconomy:
+      load: BEFORE
+      required: false
+      join-classpath: false
+    ThreeSeriesDiscord:
+      load: BEFORE
+      required: false
+      join-classpath: false
+provides:
+  - ThreeSeriesChat

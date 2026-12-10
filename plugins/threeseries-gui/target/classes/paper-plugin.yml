@@ -1,0 +1,15 @@
+api-version: '1.21'
+name: ThreeSeriesGUI
+version: '${version}'
+main: com.yourname.gui.GuiEnginePlugin
+description: Central menu engine and registry for the 3 Series ecosystem
+author: YourName
+website: https://github.com/Null3nter/three-series
+dependencies:
+  server:
+    ThreeSeries:
+      load: BEFORE
+      required: true
+      join-classpath: true
+provides:
+  - ThreeSeriesGUI

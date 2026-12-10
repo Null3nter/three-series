@@ -1,0 +1,17 @@
+com\yourname\threeseries\database\DatabaseManager.class
+com\yourname\threeseries\player\ThreeSeriesPlayer.class
+com\yourname\threeseries\gui\GuiManager.class
+com\yourname\threeseries\player\PlayerManager.class
+com\yourname\threeseries\gui\ItemBuilder.class
+com\yourname\threeseries\util\Messenger.class
+com\yourname\threeseries\ThreeSeriesLoader.class
+com\yourname\threeseries\util\SoundManager.class
+com\yourname\threeseries\config\ConfigManager.class
+com\yourname\threeseries\api\ThreeSeriesAPI.class
+com\yourname\threeseries\gui\PaginatedMenu.class
+com\yourname\threeseries\player\PlayerDataExtension.class
+com\yourname\threeseries\api\impl\ThreeSeriesAPIImpl.class
+com\yourname\threeseries\gui\ConfirmMenu.class
+com\yourname\threeseries\gui\Menu.class
+com\yourname\threeseries\ThreeSeries.class
+com\yourname\threeseries\ThreeSeriesBootstrap.class

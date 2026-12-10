@@ -1,0 +1,4 @@
+com\yourname\economy\EconomyPlugin.class
+com\yourname\economy\EconomyBootstrap.class
+com\yourname\economy\EconomyManager$1.class
+com\yourname\economy\EconomyManager.class

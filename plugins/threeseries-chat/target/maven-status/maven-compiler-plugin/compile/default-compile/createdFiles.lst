@@ -1,0 +1,4 @@
+com\yourname\chat\ChatPlugin.class
+com\yourname\chat\ChatBootstrap.class
+com\yourname\chat\ChatSettings.class
+com\yourname\chat\ChatSettings$1.class

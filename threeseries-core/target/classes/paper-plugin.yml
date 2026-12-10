@@ -1,0 +1,15 @@
+api-version: '1.21'
+name: ThreeSeries
+version: '${version}'
+main: com.yourname.threeseries.ThreeSeries
+loader: com.yourname.threeseries.ThreeSeriesLoader
+description: Core API and shared utilities for the 3 Series plugin ecosystem
+author: YourName
+website: https://github.com/Null3nter/three-series
+bootstrapper: com.yourname.threeseries.ThreeSeriesBootstrap
+provides:
+  - ThreeSeries
+dependencies:
+  server:
+    {}
+load: STARTUP

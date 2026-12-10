@@ -1,0 +1,8 @@
+com\yourname\essentials\EssentialsPlugin.class
+com\yourname\essentials\HomeManager.class
+com\yourname\essentials\WarpManager.class
+com\yourname\essentials\TpaManager.class
+com\yourname\essentials\HomeManager$1.class
+com\yourname\essentials\EssentialsBootstrap.class
+com\yourname\essentials\TeleportService.class
+com\yourname\essentials\TpaManager$Request.class

@@ -1,0 +1,59 @@
+# ThreeSeries Configuration
+# Core configuration for the 3 Series plugin ecosystem
+
+# Database configuration
+# Supported types: sqlite, mysql, mariadb
+database:
+  type: sqlite
+  sqlite:
+    file: "plugins/ThreeSeries/data.db"
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "threeseries"
+    username: "root"
+    password: ""
+    use-ssl: false
+  connection-pool:
+    max-pool-size: 10
+    min-idle: 2
+    connection-timeout: 30000
+    idle-timeout: 600000
+    max-lifetime: 1800000
+
+# Messaging configuration
+messaging:
+  prefix: "<gradient:#6366f1:#8b5cf6>[3Series]</gradient> "
+  broadcast-prefix: "<gradient:#f59e0b:#ef4444>[Broadcast]</gradient> "
+
+# Player data caching
+player-cache:
+  enabled: true
+  cache-expire-minutes: 30
+
+# Sounds (used by SoundManager — child plugins may add their own keys here)
+sounds:
+  ui-open:
+    type: BLOCK_CHEST_OPEN
+    volume: 0.8
+    pitch: 1.2
+  ui-close:
+    type: BLOCK_CHEST_CLOSE
+    volume: 0.8
+    pitch: 1.0
+  ui-click:
+    type: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.0
+  teleport:
+    type: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
+  success:
+    type: ENTITY_PLAYER_LEVELUP
+    volume: 1.0
+    pitch: 1.5
+  error:
+    type: BLOCK_NOTE_BLOCK_BASS
+    volume: 1.0
+    pitch: 0.5

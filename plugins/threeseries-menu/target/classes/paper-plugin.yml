@@ -1,0 +1,20 @@
+api-version: '1.21'
+name: ThreeSeriesMenu
+version: '${version}'
+main: com.yourname.menu.MenuHubPlugin
+bootstrapper: com.yourname.menu.MenuHubBootstrap
+description: /menu hub for the 3 Series ecosystem
+author: YourName
+website: https://github.com/Null3nter/three-series
+dependencies:
+  server:
+    ThreeSeries:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    ThreeSeriesGUI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+provides:
+  - ThreeSeriesMenu
