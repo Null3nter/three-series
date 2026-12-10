@@ -121,20 +121,25 @@ public final class ChatPlugin extends JavaPlugin implements Listener {
 
     private @NotNull Component applyMentions(@NotNull Component base, @NotNull String raw) {
         if (!config.getBoolean("chat.mentions.enabled", true) || core == null) return base;
-        String color = config.getString("chat.mentions.color", "<yellow><bold>");
+        
+        String mentionColor = config.getString("chat.mentions.color", "<yellow><bold>");
+        String mentionSound = config.getString("chat.mentions.sound");
+        
+        Component result = base;
         for (Player online : Bukkit.getOnlinePlayers()) {
-            String name = online.getName();
-            if (raw.toLowerCase().contains("@" + name.toLowerCase()) || raw.toLowerCase().contains(name.toLowerCase())) {
-                if (config.getString("chat.mentions.sound") != null) {
-                    core.getSoundManager().play(online, config.getString("chat.mentions.sound"));
+            final String playerName = online.getName();
+            if (raw.toLowerCase().contains("@" + playerName.toLowerCase()) || raw.toLowerCase().contains(playerName.toLowerCase())) {
+                if (mentionSound != null) {
+                    core.getSoundManager().play(online, mentionSound);
                 }
-                // Create effectively final copies for lambda
-                final String playerName = name;
-                final String mentionColor = color;
-                base = base.replaceText(b -> b.match(net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("name", playerName).toString())
-                        .replacement(MiniMessage.miniMessage().deserialize(mentionColor + playerName + "</bold></yellow>")));
+                
+                // Build replacement component
+                Component replacement = MiniMessage.miniMessage().deserialize(mentionColor + playerName + "</bold></yellow>");
+                
+                // Apply replacement
+                result = result.replaceText(b -> b.matchLiteral(playerName).replacement(replacement));
             }
         }
-        return base;
+        return result;
     }
 }
