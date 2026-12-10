@@ -88,7 +88,7 @@ public final class DiscordPlugin extends JavaPlugin implements DiscordBridgeAPI 
 
     // ── DiscordBridgeAPI impl ────────────────────────────────────────────
 
-    @Override public boolean isEnabled() { return bot != null && bot.getJDA() != null; }
+    @Override public boolean isConnected() { return bot != null && bot.getJDA() != null; }
     @Override public @Nullable JDA getJDA() { return bot == null ? null : bot.getJDA(); }
     @Override public long getDiscordId(@NotNull UUID playerUuid) { return links.getDiscordId(playerUuid); }
     @Override public @Nullable UUID getPlayerUuid(long discordId) { return links.getPlayerUuid(discordId); }
