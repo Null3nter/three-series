@@ -1,0 +1,9 @@
+punishments:
+  # Duration defaults (parseable as java.time.Duration)
+  defaults:
+    mute: "1h"
+    ban: "30d"
+  # Discord integration
+  discord:
+    audit-channel: "mod-logs"
+    dm-linked-players: true
