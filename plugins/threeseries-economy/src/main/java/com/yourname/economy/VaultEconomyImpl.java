@@ -2,6 +2,7 @@ package com.yourname.economy;
 
 import net.milkbowl.vault.economy.AbstractEconomy;
 import net.milkbowl.vault.economy.EconomyResponse;
+import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -25,6 +26,8 @@ public class VaultEconomyImpl extends AbstractEconomy {
     @Override public @NotNull String format(double amount) { return String.format("%.2f %s", amount, currencyNamePlural()); }
     @Override public @NotNull String currencyNamePlural() { return plugin.getConfig().getString("economy.currency-plural", "coins"); }
     @Override public @NotNull String currencyNameSingular() { return plugin.getConfig().getString("economy.currency-singular", "coin"); }
+
+    // ─── OfflinePlayer variants ───────────────────────────────────────
 
     @Override public boolean hasAccount(OfflinePlayer p) { return true; }
     @Override public boolean hasAccount(OfflinePlayer p, String w) { return true; }
@@ -61,4 +64,25 @@ public class VaultEconomyImpl extends AbstractEconomy {
     @Override public EconomyResponse isBankOwner(String n, OfflinePlayer p) { return new EconomyResponse(0, 0, EconomyResponse.ResponseType.NOT_IMPLEMENTED, ""); }
     @Override public EconomyResponse isBankMember(String n, OfflinePlayer p) { return new EconomyResponse(0, 0, EconomyResponse.ResponseType.NOT_IMPLEMENTED, ""); }
     @Override public List<String> getBanks() { return List.of(); }
+
+    // ─── String playerName variants (required by Vault Economy interface) ───
+
+    @Override public boolean hasAccount(String playerName) { return true; }
+    @Override public boolean hasAccount(String playerName, String worldName) { return true; }
+    @Override public boolean createPlayerAccount(String playerName) { return true; }
+    @Override public boolean createPlayerAccount(String playerName, String worldName) { return true; }
+
+    @Override public double getBalance(String playerName) { return getBalance(resolvePlayer(playerName)); }
+    @Override public double getBalance(String playerName, String worldName) { return getBalance(playerName); }
+
+    @Override public boolean has(String playerName, double amount) { return has(resolvePlayer(playerName), amount); }
+    @Override public boolean has(String playerName, String worldName, double amount) { return has(playerName, amount); }
+
+    @Override public EconomyResponse withdrawPlayer(String playerName, double amount) { return withdrawPlayer(resolvePlayer(playerName), amount); }
+    @Override public EconomyResponse withdrawPlayer(String playerName, String worldName, double amount) { return withdrawPlayer(playerName, amount); }
+
+    @Override public EconomyResponse depositPlayer(String playerName, double amount) { return depositPlayer(resolvePlayer(playerName), amount); }
+    @Override public EconomyResponse depositPlayer(String playerName, String worldName, double amount) { return depositPlayer(playerName, amount); }
+
+    private OfflinePlayer resolvePlayer(String name) { return Bukkit.getOfflinePlayer(name); }
 }
