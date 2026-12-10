@@ -16,18 +16,25 @@
     <name>Three Series Plugins</name>
     <description>Aggregator for all ThreeSeries child plugins</description>
 
-    <!--
-        ADD NEW PLUGINS HERE:
-        ─────────────────────
-        To add a new child plugin:
-        1. Create a new folder under plugins/ (e.g., plugins/my-new-plugin/)
-        2. Add its pom.xml with its own <version>
-        3. Add the module name below
-
-        Each plugin has its OWN version and can be built/updated independently.
-    -->
     <modules>
+        <!-- Demo / reference plugin -->
         <module>threeseries-example-module</module>
-        <!-- Add more plugins here as you create them -->
+
+        <!-- GUI engine + hub -->
+        <module>threeseries-gui</module>
+        <module>threeseries-menu</module>
+
+        <!-- Social / chat -->
+        <module>threeseries-chat</module>
+
+        <!-- Utility -->
+        <module>threeseries-essentials</module>
+        <module>threeseries-economy</module>
+
+        <!-- Moderation -->
+        <module>threeseries-punishments</module>
+
+        <!-- Discord bridge -->
+        <module>threeseries-discord</module>
     </modules>
 </project>
