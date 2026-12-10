@@ -2,8 +2,8 @@ package com.yourname.discord.bot;
 
 import com.yourname.discord.DiscordPlugin;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -56,10 +56,12 @@ public class StatusTask {
                 plugin.saveConfig();
             });
         } else {
-            channel.editMessageById(messageId, eb.build()).queue(s -> {}, f -> {
-                messageId = 0;
-                plugin.getConfig().set("discord.status-message-id", 0);
-            });
+            try (MessageEditData editData = MessageEditData.fromEmbeds(eb.build())) {
+                channel.editMessageById(messageId, editData).queue(s -> {}, f -> {
+                    messageId = 0;
+                    plugin.getConfig().set("discord.status-message-id", 0);
+                });
+            }
         }
     }
 }
