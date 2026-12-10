@@ -1,0 +1,17 @@
+api-version: '1.21'
+name: ThreeSeriesDiscord
+version: '${version}'
+main: com.yourname.discord.DiscordPlugin
+bootstrapper: com.yourname.discord.DiscordBootstrap
+description: Discord bridge — chat, linking, status embed, console relay
+author: YourName
+website: https://github.com/Null3nter/three-series
+dependencies:
+  server:
+    ThreeSeries:
+      load: BEFORE
+      required: true
+      join-classpath: true
+provides:
+  - ThreeSeriesDiscord
+loader: com.yourname.discord.DiscordLoader
