@@ -128,8 +128,11 @@ public final class ChatPlugin extends JavaPlugin implements Listener {
                 if (config.getString("chat.mentions.sound") != null) {
                     core.getSoundManager().play(online, config.getString("chat.mentions.sound"));
                 }
-                base = base.replaceText(b -> b.match(net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("name", name).toString())
-                        .replacement(MiniMessage.miniMessage().deserialize(color + name + "</bold></yellow>")));
+                // Create effectively final copies for lambda
+                final String playerName = name;
+                final String mentionColor = color;
+                base = base.replaceText(b -> b.match(net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("name", playerName).toString())
+                        .replacement(MiniMessage.miniMessage().deserialize(mentionColor + playerName + "</bold></yellow>")));
             }
         }
         return base;
