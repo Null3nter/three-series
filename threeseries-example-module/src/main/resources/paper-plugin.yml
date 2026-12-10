@@ -1,14 +1,2 @@
-api-version: '1.21'
-name: ExampleModule
-version: '${version}'
-main: com.yourname.examplemodule.ExampleModule
-description: Example child plugin demonstrating ThreeSeries API usage
-author: YourName
-website: https://github.com/Null3nter/three-series
-bootstrapper: com.yourname.examplemodule.ExampleModuleBootstrap
-dependencies:
-  server:
-    ThreeSeries:
-      load: BEFORE
-      required: true
-      join-classpath: true
+# ⚠️ DEPRECATED — Moved to plugins/threeseries-example-module/
+# Delete this directory: git rm -r threeseries-example-module/

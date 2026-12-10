@@ -1,19 +1,2 @@
-plugins {
-    id("com.gradleup.shadow")
-}
-
-dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
-    compileOnly(project(":threeseries-core"))
-}
-
-tasks {
-    shadowJar {
-        archiveClassifier.set("")
-        archiveBaseName.set("ExampleModule")
-    }
-
-    assemble {
-        dependsOn(shadowJar)
-    }
-}
+// ⚠️ DEPRECATED — This file has been moved to plugins/threeseries-example-module/build.gradle.kts
+// Delete this directory: git rm -r threeseries-example-module/
