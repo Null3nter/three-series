@@ -1,5 +1,8 @@
 package com.yourname.punish;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
@@ -8,6 +11,7 @@ import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
 import io.papermc.paper.plugin.bootstrap.PluginProviderContext;
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -28,8 +32,8 @@ public class PunishBootstrap implements PluginBootstrap {
             c.register(Commands.literal("ban")
                     .requires(s -> s.getSender().hasPermission("threeseries.ban"))
                     .then(Commands.argument("target", ArgumentTypes.players())
-                            .then(Commands.argument("duration", ArgumentTypes.word())
-                                    .then(Commands.argument("reason", ArgumentTypes.greedyString()).executes(ctx -> executePunish(ctx, Punishment.Type.BAN, true)))
+                            .then(Commands.argument("duration", StringArgumentType.word())
+                                    .then(Commands.argument("reason", StringArgumentType.greedyString()).executes(ctx -> executePunish(ctx, Punishment.Type.BAN, true)))
                                     .executes(ctx -> executePunish(ctx, Punishment.Type.BAN, true, false)))
                             .executes(ctx -> executePunish(ctx, Punishment.Type.BAN, false)))
                     .build(), "Ban a player", List.of());
@@ -38,8 +42,8 @@ public class PunishBootstrap implements PluginBootstrap {
             c.register(Commands.literal("mute")
                     .requires(s -> s.getSender().hasPermission("threeseries.mute"))
                     .then(Commands.argument("target", ArgumentTypes.players())
-                            .then(Commands.argument("duration", ArgumentTypes.word())
-                                    .then(Commands.argument("reason", ArgumentTypes.greedyString()).executes(ctx -> executePunish(ctx, Punishment.Type.MUTE, true)))
+                            .then(Commands.argument("duration", StringArgumentType.word())
+                                    .then(Commands.argument("reason", StringArgumentType.greedyString()).executes(ctx -> executePunish(ctx, Punishment.Type.MUTE, true)))
                                     .executes(ctx -> executePunish(ctx, Punishment.Type.MUTE, true, false)))
                             .executes(ctx -> executePunish(ctx, Punishment.Type.MUTE, false)))
                     .build(), "Mute a player", List.of());
@@ -48,7 +52,7 @@ public class PunishBootstrap implements PluginBootstrap {
             c.register(Commands.literal("warn")
                     .requires(s -> s.getSender().hasPermission("threeseries.warn"))
                     .then(Commands.argument("target", ArgumentTypes.players())
-                            .then(Commands.argument("reason", ArgumentTypes.greedyString()).executes(ctx -> executePunish(ctx, Punishment.Type.WARN, false)))
+                            .then(Commands.argument("reason", StringArgumentType.greedyString()).executes(ctx -> executePunish(ctx, Punishment.Type.WARN, false)))
                             .executes(ctx -> executePunish(ctx, Punishment.Type.WARN, false)))
                     .build(), "Warn a player", List.of());
 
@@ -56,7 +60,7 @@ public class PunishBootstrap implements PluginBootstrap {
             c.register(Commands.literal("kick")
                     .requires(s -> s.getSender().hasPermission("threeseries.kick"))
                     .then(Commands.argument("target", ArgumentTypes.players())
-                            .then(Commands.argument("reason", ArgumentTypes.greedyString()).executes(ctx -> executePunish(ctx, Punishment.Type.KICK, false)))
+                            .then(Commands.argument("reason", StringArgumentType.greedyString()).executes(ctx -> executePunish(ctx, Punishment.Type.KICK, false)))
                             .executes(ctx -> executePunish(ctx, Punishment.Type.KICK, false)))
                     .build(), "Kick a player", List.of());
 
@@ -80,16 +84,11 @@ public class PunishBootstrap implements PluginBootstrap {
         });
     }
 
-    private static int executePunish(io.papermc.paper.command.brigadier.CommandSourceStack.CommandContextAdapter<?> ctx,
-                                     Punishment.Type type, boolean hasDuration) {
+    private static int executePunish(CommandContext<CommandSourceStack> ctx, Punishment.Type type, boolean hasDuration) {
         return executePunish(ctx, type, hasDuration, true);
     }
 
-    // Workaround — Brigadier context is generic; we access via reflection-free approach:
-    @SuppressWarnings("unchecked")
-    private static int executePunish(Object ctxObj, Punishment.Type type, boolean hasDuration, boolean hasReason) {
-        // Use reflection-free direct access via cast to the concrete context type used by Paper.
-        var ctx = (com.mojang.brigadier.context.CommandContext<io.papermc.paper.command.brigadier.CommandSourceStack>) ctxObj;
+    private static int executePunish(CommandContext<CommandSourceStack> ctx, Punishment.Type type, boolean hasDuration, boolean hasReason) {
         var sender = ctx.getSource().getSender();
         try {
             var resolver = ctx.getArgument("target", PlayerSelectorArgumentResolver.class);
@@ -115,8 +114,8 @@ public class PunishBootstrap implements PluginBootstrap {
                 PunishPlugin.getInstance().getDiscord().publish(p);
                 sender.sendMessage(MiniMessage.miniMessage().deserialize("<green>" + type.name() + " applied to <white>" + target.getName() + "<green>."));
                 switch (type) {
-                    case BAN -> target.kick(net.kyori.adventure.text.Component.text("You have been banned: " + reason));
-                    case KICK -> target.kick(net.kyori.adventure.text.Component.text("Kicked: " + reason));
+                    case BAN -> target.kick(Component.text("You have been banned: " + reason));
+                    case KICK -> target.kick(Component.text("Kicked: " + reason));
                     case MUTE -> target.sendMessage(MiniMessage.miniMessage().deserialize("<red>You have been muted: <white>" + reason));
                     case WARN -> target.sendMessage(MiniMessage.miniMessage().deserialize("<yellow><bold>WARNING:</bold> <white>" + reason));
                 }
