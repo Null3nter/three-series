@@ -1,5 +1,6 @@
 package com.yourname.essentials;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
@@ -27,13 +28,13 @@ public class EssentialsBootstrap implements PluginBootstrap {
 
             commands.register(Commands.literal("home")
                     .executes(ctx -> { cmdHome(ctx.getSource().getSender(), null); return 1; })
-                    .then(Commands.argument("name", ArgumentTypes.word()).executes(ctx -> {
+                    .then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
                         cmdHome(ctx.getSource().getSender(), ctx.getArgument("name", String.class));
                         return 1;
                     })).build(), "Teleport to a home", List.of("homes"));
 
             commands.register(Commands.literal("sethome")
-                    .then(Commands.argument("name", ArgumentTypes.word()).executes(ctx -> {
+                    .then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
                         if (!(ctx.getSource().getSender() instanceof Player p)) return 0;
                         boolean ok = EssentialsPlugin.getInstance().getHomes().setHome(p, ctx.getArgument("name", String.class));
                         p.sendMessage(MiniMessage.miniMessage().deserialize(ok ? "<green>Home set!" : "<red>You reached your home limit."));
@@ -41,7 +42,7 @@ public class EssentialsBootstrap implements PluginBootstrap {
                     })).build(), "Set a home", List.of());
 
             commands.register(Commands.literal("delhome")
-                    .then(Commands.argument("name", ArgumentTypes.word()).executes(ctx -> {
+                    .then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
                         if (!(ctx.getSource().getSender() instanceof Player p)) return 0;
                         boolean ok = EssentialsPlugin.getInstance().getHomes().deleteHome(p, ctx.getArgument("name", String.class));
                         p.sendMessage(MiniMessage.miniMessage().deserialize(ok ? "<green>Home deleted." : "<red>Home not found."));
@@ -49,14 +50,14 @@ public class EssentialsBootstrap implements PluginBootstrap {
                     })).build(), "Delete a home", List.of());
 
             commands.register(Commands.literal("warp")
-                    .then(Commands.argument("name", ArgumentTypes.word()).executes(ctx -> {
+                    .then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
                         cmdWarp(ctx.getSource().getSender(), ctx.getArgument("name", String.class));
                         return 1;
                     })).build(), "Teleport to a warp", List.of("warps"));
 
             commands.register(Commands.literal("setwarp")
                     .requires(s -> s.getSender().hasPermission("threeseries.warp.admin"))
-                    .then(Commands.argument("name", ArgumentTypes.word()).executes(ctx -> {
+                    .then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
                         if (!(ctx.getSource().getSender() instanceof Player p)) return 0;
                         EssentialsPlugin.getInstance().getWarps().setWarp(ctx.getArgument("name", String.class), p.getLocation());
                         p.sendMessage(MiniMessage.miniMessage().deserialize("<green>Warp set!"));
@@ -68,7 +69,7 @@ public class EssentialsBootstrap implements PluginBootstrap {
                     .build(), "Teleport to spawn", List.of());
 
             commands.register(Commands.literal("tpa")
-                    .then(Commands.argument("target", ArgumentTypes.players()).executes(ctx -> {
+                    .then(Commands.argument("target", ArgumentTypes.player()).executes(ctx -> {
                         if (!(ctx.getSource().getSender() instanceof Player p)) return 0;
                         PlayerSelectorArgumentResolver r = ctx.getArgument("target", PlayerSelectorArgumentResolver.class);
                         for (Player target : r.resolve(ctx.getSource())) {
@@ -92,7 +93,12 @@ public class EssentialsBootstrap implements PluginBootstrap {
 
             commands.register(Commands.literal("tpdeny").executes(ctx -> {
                 if (!(ctx.getSource().getSender() instanceof Player p)) return 0;
-                EssentialsPlugin.getInstance().getTpa().deny(p);
+                var req = EssentialsPlugin.getInstance().getTpa().consume(p);
+                if (req == null) { p.sendMessage(MiniMessage.miniMessage().deserialize("<red>No pending TPA.")); return 0; }
+                Player from = Bukkit.getPlayer(req.from);
+                if (from != null && from.isOnline()) {
+                    EssentialsPlugin.getInstance().getCore().getMessenger().send(from, "<red>" + p.getName() + "<red> denied your TPA request.");
+                }
                 p.sendMessage(MiniMessage.miniMessage().deserialize("<red>TPA denied."));
                 return 1;
             }).build(), "Deny a TPA", List.of());
