@@ -15,6 +15,11 @@
     <description>Core API plugin for the ThreeSeries ecosystem</description>
 
     <dependencies>
+        <!-- Paper API (version managed by parent) -->
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
