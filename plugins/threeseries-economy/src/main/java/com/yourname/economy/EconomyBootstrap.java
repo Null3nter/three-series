@@ -1,5 +1,6 @@
 package com.yourname.economy;
 
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
@@ -9,13 +10,11 @@ import io.papermc.paper.plugin.bootstrap.PluginProviderContext;
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.UUID;
 
 public class EconomyBootstrap implements PluginBootstrap {
     @Override
@@ -24,6 +23,7 @@ public class EconomyBootstrap implements PluginBootstrap {
         manager.registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             Commands commands = event.registrar();
 
+            // /balance [target]
             commands.register(Commands.literal("balance")
                     .executes(ctx -> {
                         if (!(ctx.getSource().getSender() instanceof Player p)) return 0;
@@ -44,9 +44,10 @@ public class EconomyBootstrap implements PluginBootstrap {
                             }))
                     .build(), "Check balance", List.of("bal", "money"));
 
+            // /pay <target> <amount>
             commands.register(Commands.literal("pay")
                     .then(Commands.argument("target", ArgumentTypes.players())
-                            .then(Commands.argument("amount", ArgumentTypes.doubleArg(0.01))
+                            .then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
                                     .executes(ctx -> {
                                         if (!(ctx.getSource().getSender() instanceof Player p)) return 0;
                                         var r = ctx.getArgument("target", PlayerSelectorArgumentResolver.class);
@@ -66,11 +67,12 @@ public class EconomyBootstrap implements PluginBootstrap {
                                     })))
                     .build(), "Pay a player", List.of());
 
+            // /eco set <target> <amount>
             commands.register(Commands.literal("eco")
                     .requires(s -> s.getSender().hasPermission("threeseries.eco.admin"))
                     .then(Commands.literal("set")
                             .then(Commands.argument("target", ArgumentTypes.players())
-                                    .then(Commands.argument("amount", ArgumentTypes.doubleArg(0))
+                                    .then(Commands.argument("amount", DoubleArgumentType.doubleArg(0))
                                             .executes(ctx -> {
                                                 var r = ctx.getArgument("target", PlayerSelectorArgumentResolver.class);
                                                 double amt = ctx.getArgument("amount", Double.class);
