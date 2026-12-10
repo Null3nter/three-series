@@ -1,0 +1,13 @@
+com\yourname\discord\link\LinkService$1.class
+com\yourname\discord\link\LinkService.class
+com\yourname\discord\DiscordLoader.class
+com\yourname\discord\bot\ChatBridgeListener.class
+com\yourname\discord\DiscordBootstrap.class
+com\yourname\discord\bot\ConsoleRelay$Appender.class
+com\yourname\discord\bot\StatusTask.class
+com\yourname\discord\chat\ChatMirrorListener.class
+com\yourname\discord\bot\ConsoleRelay$InputListener.class
+com\yourname\discord\DiscordPlugin.class
+com\yourname\discord\api\DiscordBridgeAPI.class
+com\yourname\discord\bot\BotManager.class
+com\yourname\discord\bot\ConsoleRelay.class

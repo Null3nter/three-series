@@ -1,0 +1,20 @@
+api-version: '1.21'
+name: ThreeSeriesPunishments
+version: '${version}'
+main: com.yourname.punish.PunishPlugin
+bootstrapper: com.yourname.punish.PunishBootstrap
+description: Moderation suite: ban, mute, warn, kick
+author: YourName
+website: https://github.com/Null3nter/three-series
+dependencies:
+  server:
+    ThreeSeries:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    ThreeSeriesDiscord:
+      load: BEFORE
+      required: false
+      join-classpath: true
+provides:
+  - ThreeSeriesPunishments

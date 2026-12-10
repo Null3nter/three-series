@@ -1,0 +1,20 @@
+discord:
+  # Bot token (get from https://discord.com/developers/applications)
+  token: "PUT_YOUR_BOT_TOKEN_HERE"
+  # Guild (server) id
+  guild-id: 0
+  # Channel ids (set to 0 to disable)
+  chat-channel: 0
+  mod-logs-channel: 0
+  console-channel: 0
+  status-channel: 0
+  status-message-id: 0
+  # Webhook url for player-head chat messages (recommended)
+  chat-webhook-url: ""
+  # Console relay
+  console:
+    enabled: false
+    # Allow admins in the console channel to run commands by typing them
+    allow-input: false
+  # Status embed refresh rate
+  status-interval-seconds: 30

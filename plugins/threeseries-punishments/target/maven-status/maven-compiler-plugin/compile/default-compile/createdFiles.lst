@@ -1,0 +1,7 @@
+com\yourname\punish\DiscordAudit.class
+com\yourname\punish\Punishment.class
+com\yourname\punish\PunishmentManager.class
+com\yourname\punish\PunishPlugin.class
+com\yourname\punish\PunishBootstrap.class
+com\yourname\punish\PunishBootstrap$1.class
+com\yourname\punish\Punishment$Type.class
