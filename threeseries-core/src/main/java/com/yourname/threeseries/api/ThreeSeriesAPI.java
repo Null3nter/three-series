@@ -2,9 +2,12 @@ package com.yourname.threeseries.api;
 
 import com.yourname.threeseries.config.ConfigManager;
 import com.yourname.threeseries.database.DatabaseManager;
+import com.yourname.threeseries.gui.GuiManager;
+import com.yourname.threeseries.player.PlayerDataExtension;
 import com.yourname.threeseries.player.PlayerManager;
 import com.yourname.threeseries.player.ThreeSeriesPlayer;
 import com.yourname.threeseries.util.Messenger;
+import com.yourname.threeseries.util.SoundManager;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,73 +27,35 @@ import java.util.UUID;
  */
 public interface ThreeSeriesAPI {
 
-    /**
-     * Gets the database manager for shared connection pool access.
-     *
-     * @return The DatabaseManager instance
-     */
-    @NotNull
-    DatabaseManager getDatabaseManager();
+    @NotNull DatabaseManager getDatabaseManager();
 
-    /**
-     * Gets the player manager for accessing cached player data.
-     *
-     * @return The PlayerManager instance
-     */
-    @NotNull
-    PlayerManager getPlayerManager();
+    @NotNull PlayerManager getPlayerManager();
 
-    /**
-     * Gets a ThreeSeriesPlayer by their UUID.
-     *
-     * @param uuid The player's UUID
-     * @return The cached ThreeSeriesPlayer, or null if not loaded
-     */
-    @Nullable
-    ThreeSeriesPlayer getPlayer(@NotNull UUID uuid);
+    @Nullable ThreeSeriesPlayer getPlayer(@NotNull UUID uuid);
 
-    /**
-     * Gets a ThreeSeriesPlayer from a Bukkit Player.
-     *
-     * @param player The Bukkit player
-     * @return The cached ThreeSeriesPlayer, or null if not loaded
-     */
-    @Nullable
-    ThreeSeriesPlayer getPlayer(@NotNull Player player);
+    @Nullable ThreeSeriesPlayer getPlayer(@NotNull Player player);
 
-    /**
-     * Gets the messaging utility for sending formatted messages.
-     *
-     * @return The Messenger instance
-     */
-    @NotNull
-    Messenger getMessenger();
+    @NotNull Messenger getMessenger();
 
-    /**
-     * Sends a formatted MiniMessage to a player using the core's configured prefix.
-     *
-     * @param player  The target player
-     * @param message The MiniMessage-formatted string
-     */
     void sendMessage(@NotNull Player player, @NotNull String message);
 
-    /**
-     * Broadcasts a formatted MiniMessage to all online players.
-     *
-     * @param message The MiniMessage-formatted string
-     */
     void broadcastMessage(@NotNull String message);
 
-    /**
-     * Gets the configuration manager.
-     *
-     * @return The ConfigManager instance
-     */
-    @NotNull
-    ConfigManager getConfigManager();
+    @NotNull ConfigManager getConfigManager();
+
+    void reloadConfig();
+
+    /** The shared {@link GuiManager} — register menus via this for central click dispatch. */
+    @NotNull GuiManager getGuiManager();
+
+    /** The shared {@link SoundManager} for playing configured sounds. */
+    @NotNull SoundManager getSoundManager();
 
     /**
-     * Reloads the core configuration.
+     * Registers a per-player data extension with the {@link PlayerManager}.
+     * The extension's {@link PlayerDataExtension#prepare} is called once to
+     * set up any tables, and its load/save methods are invoked during async
+     * player load/quit.
      */
-    void reloadConfig();
+    void registerPlayerDataExtension(@NotNull PlayerDataExtension extension);
 }
