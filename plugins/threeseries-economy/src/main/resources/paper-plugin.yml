@@ -1,0 +1,25 @@
+api-version: '1.21'
+name: ThreeSeriesEconomy
+version: '${version}'
+main: com.yourname.economy.EconomyPlugin
+bootstrapper: com.yourname.economy.EconomyBootstrap
+description: Shared currency and Vault bridge
+author: YourName
+website: https://github.com/Null3nter/three-series
+dependencies:
+  server:
+    ThreeSeries:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    ThreeSeriesDiscord:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Vault:
+      load: BEFORE
+      required: false
+      join-classpath: false
+provides:
+  - ThreeSeriesEconomy
+  - Vault
