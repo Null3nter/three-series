@@ -84,5 +84,11 @@ public class VaultEconomyImpl extends AbstractEconomy {
     @Override public EconomyResponse depositPlayer(String playerName, double amount) { return depositPlayer(resolvePlayer(playerName), amount); }
     @Override public EconomyResponse depositPlayer(String playerName, String worldName, double amount) { return depositPlayer(playerName, amount); }
 
+    // ─── String playerName bank variants (required by Vault Economy interface) ───
+
+    @Override public EconomyResponse createBank(String bankName, String playerName) { return createBank(bankName, resolvePlayer(playerName)); }
+    @Override public EconomyResponse isBankOwner(String bankName, String playerName) { return isBankOwner(bankName, resolvePlayer(playerName)); }
+    @Override public EconomyResponse isBankMember(String bankName, String playerName) { return isBankMember(bankName, resolvePlayer(playerName)); }
+
     private OfflinePlayer resolvePlayer(String name) { return Bukkit.getOfflinePlayer(name); }
 }
