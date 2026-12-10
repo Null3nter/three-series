@@ -64,11 +64,14 @@ public final class ChatPlugin extends JavaPlugin implements Listener {
         boolean global = config.getString("chat.global-prefix", "!").length() > 0 && plain.startsWith(config.getString("chat.global-prefix", "!"));
         if (global) plain = plain.substring(1);
 
-        Component displayName = buildDisplayName(speaker);
+        // Create effectively-final copies for lambda capture
+        final String finalPlain = plain;
+        final Component displayName = buildDisplayName(speaker);
+
         Component formatted = MiniMessage.miniMessage().deserialize(
                 prefixFor(speaker) + "<hover:show_text:'" + hoverText(speaker) + "'><player></hover><gray>: <white><message>"
         ).replaceText(b -> b.matchLiteral("<player>").replacement(displayName))
-         .replaceText(b -> b.matchLiteral("<message>").replacement(applyMentions(Component.text(plain), plain)));
+         .replaceText(b -> b.matchLiteral("<message>").replacement(applyMentions(Component.text(finalPlain), finalPlain)));
 
         event.renderer((source, sd, msg, audience) -> formatted);
 
@@ -122,8 +125,8 @@ public final class ChatPlugin extends JavaPlugin implements Listener {
     private @NotNull Component applyMentions(@NotNull Component base, @NotNull String raw) {
         if (!config.getBoolean("chat.mentions.enabled", true) || core == null) return base;
         
-        String mentionColor = config.getString("chat.mentions.color", "<yellow><bold>");
-        String mentionSound = config.getString("chat.mentions.sound");
+        final String mentionColor = config.getString("chat.mentions.color", "<yellow><bold>");
+        final String mentionSound = config.getString("chat.mentions.sound");
         
         Component result = base;
         for (Player online : Bukkit.getOnlinePlayers()) {
