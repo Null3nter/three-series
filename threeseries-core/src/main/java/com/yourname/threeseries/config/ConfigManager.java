@@ -25,9 +25,6 @@ public class ConfigManager {
         this.configFile = new File(plugin.getDataFolder(), "config.yml");
     }
 
-    /**
-     * Saves the default configuration if it doesn't exist.
-     */
     public void saveDefaultConfig() {
         if (!configFile.exists()) {
             plugin.saveDefaultConfig();
@@ -35,114 +32,29 @@ public class ConfigManager {
         }
     }
 
-    /**
-     * Loads (or reloads) the configuration from disk.
-     */
     public void loadConfig() {
         config = YamlConfiguration.loadConfiguration(configFile);
         plugin.getLogger().info("Configuration loaded.");
     }
 
-    /**
-     * Saves the current configuration to disk.
-     */
     public void saveConfig() {
-        if (config == null) {
-            return;
-        }
-        try {
-            config.save(configFile);
-        } catch (IOException e) {
-            plugin.getLogger().log(Level.SEVERE, "Failed to save config.yml!", e);
-        }
+        if (config == null) return;
+        try { config.save(configFile); }
+        catch (IOException e) { plugin.getLogger().log(Level.SEVERE, "Failed to save config.yml!", e); }
     }
 
-    /**
-     * Gets the raw FileConfiguration.
-     *
-     * @return The configuration
-     */
-    @NotNull
-    public FileConfiguration getConfig() {
-        if (config == null) {
-            loadConfig();
-        }
+    @NotNull public FileConfiguration getConfig() {
+        if (config == null) loadConfig();
         return config;
     }
 
-    /**
-     * Gets a string value from the configuration.
-     *
-     * @param path The configuration path
-     * @param def  Default value if not found
-     * @return The string value
-     */
-    @NotNull
-    public String getString(@NotNull String path, @NotNull String def) {
-        return getConfig().getString(path, def);
-    }
+    @NotNull public String getString(@NotNull String path, @NotNull String def) { return getConfig().getString(path, def); }
+    @Nullable public String getString(@NotNull String path) { return getConfig().getString(path); }
+    public int getInt(@NotNull String path, int def) { return getConfig().getInt(path, def); }
+    public long getLong(@NotNull String path, long def) { return getConfig().getLong(path, def); }
+    public double getDouble(@NotNull String path, double def) { return getConfig().getDouble(path, def); }
+    public boolean getBoolean(@NotNull String path, boolean def) { return getConfig().getBoolean(path, def); }
 
-    /**
-     * Gets a string value from the configuration.
-     *
-     * @param path The configuration path
-     * @return The string value, or null
-     */
-    @Nullable
-    public String getString(@NotNull String path) {
-        return getConfig().getString(path);
-    }
-
-    /**
-     * Gets an integer value from the configuration.
-     *
-     * @param path The configuration path
-     * @param def  Default value if not found
-     * @return The integer value
-     */
-    public int getInt(@NotNull String path, int def) {
-        return getConfig().getInt(path, def);
-    }
-
-    /**
-     * Gets a long value from the configuration.
-     *
-     * @param path The configuration path
-     * @param def  Default value if not found
-     * @return The long value
-     */
-    public long getLong(@NotNull String path, long def) {
-        return getConfig().getLong(path, def);
-    }
-
-    /**
-     * Gets a boolean value from the configuration.
-     *
-     * @param path The configuration path
-     * @param def  Default value if not found
-     * @return The boolean value
-     */
-    public boolean getBoolean(@NotNull String path, boolean def) {
-        return getConfig().getBoolean(path, def);
-    }
-
-    /**
-     * Sets a value in the configuration.
-     *
-     * @param path  The configuration path
-     * @param value The value to set
-     */
-    public void set(@NotNull String path, @Nullable Object value) {
-        getConfig().set(path, value);
-    }
-
-    /**
-     * Checks if a configuration path exists.
-     *
-     * @param path The configuration path
-     * @return true if the path exists
-     */
-    public boolean contains(@NotNull String path) {
-        return getConfig().contains(path);
-    }
+    public void set(@NotNull String path, @Nullable Object value) { getConfig().set(path, value); }
+    public boolean contains(@NotNull String path) { return getConfig().contains(path); }
 }
