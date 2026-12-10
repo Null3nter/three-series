@@ -9,7 +9,11 @@ subprojects {
     apply(plugin = "java")
 
     group = "com.yourname.threeseries"
-    version = "1.0.0-SNAPSHOT"
+
+    // Each subproject can override its own version in its build.gradle.kts
+    if (version == "unspecified" || version.toString().isEmpty()) {
+        version = "1.0.0-SNAPSHOT"
+    }
 
     java {
         toolchain.languageVersion.set(JavaLanguageVersion.of(25))

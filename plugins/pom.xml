@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.yourname.threeseries</groupId>
+        <artifactId>three-series-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>three-series-plugins</artifactId>
+    <packaging>pom</packaging>
+    <name>Three Series Plugins</name>
+    <description>Aggregator for all ThreeSeries child plugins</description>
+
+    <!--
+        ADD NEW PLUGINS HERE:
+        ─────────────────────
+        To add a new child plugin:
+        1. Create a new folder under plugins/ (e.g., plugins/my-new-plugin/)
+        2. Add its pom.xml with its own <version>
+        3. Add the module name below
+
+        Each plugin has its OWN version and can be built/updated independently.
+    -->
+    <modules>
+        <module>threeseries-example-module</module>
+        <!-- Add more plugins here as you create them -->
+    </modules>
+</project>

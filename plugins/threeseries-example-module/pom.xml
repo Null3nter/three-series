@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.yourname.threeseries</groupId>
+        <artifactId>three-series-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>threeseries-example-module</artifactId>
+    <!-- INDEPENDENT VERSION: Bump this without affecting other plugins -->
+    <version>1.0.0-SNAPSHOT</version>
+    <name>Example Module</name>
+    <description>Example child plugin demonstrating ThreeSeries API usage</description>
+
+    <dependencies>
+        <!-- Paper API (version managed by parent) -->
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+        </dependency>
+        <!-- ThreeSeries Core API (version managed by parent via threeseries-core.version property) -->
+        <dependency>
+            <groupId>com.yourname.threeseries</groupId>
+            <artifactId>threeseries-core</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>ExampleModule-${project.version}</finalName>
+    </build>
+</project>

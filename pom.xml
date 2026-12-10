@@ -10,19 +10,41 @@
     <packaging>pom</packaging>
 
     <name>Three Series Parent</name>
-    <description>Modular Minecraft Paper Plugin Ecosystem</description>
+    <description>Modular Minecraft Paper Plugin Ecosystem — Parent POM</description>
+
+    <!--
+        MODULE STRUCTURE:
+        ─────────────────
+        threeseries-core          → The core API plugin (lives at root)
+        plugins                   → Aggregator POM for all child plugins
+          └── plugins/xxx-plugin  → Each child plugin (independent version)
+
+        BUILD COMMANDS:
+        ───────────────
+        mvn clean package                                    → Build everything
+        mvn clean package -pl threeseries-core               → Build core only
+        mvn clean package -pl plugins/threeseries-example-module -am  → Build one plugin (+ deps)
+        mvn clean install                                    → Install all to local repo
+        cd plugins/threeseries-example-module && mvn clean package    → Standalone build (needs core installed first)
+    -->
 
     <modules>
         <module>threeseries-core</module>
-        <module>threeseries-example-module</module>
+        <module>plugins</module>
     </modules>
 
     <properties>
+        <!-- Java -->
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Dependency Versions -->
         <paper-api.version>1.21.11-R0.1-SNAPSHOT</paper-api.version>
         <hikaricp.version>6.2.1</hikaricp.version>
         <annotations.version>26.0.2</annotations.version>
+
+        <!-- Core Version (child plugins depend on this) -->
+        <threeseries-core.version>1.0.0-SNAPSHOT</threeseries-core.version>
     </properties>
 
     <repositories>
@@ -36,14 +58,37 @@
         </repository>
     </repositories>
 
-    <dependencies>
-        <dependency>
-            <groupId>io.papermc.paper</groupId>
-            <artifactId>paper-api</artifactId>
-            <version>${paper-api.version}</version>
-            <scope>provided</scope>
-        </dependency>
-    </dependencies>
+    <!--
+        dependencyManagement: Child modules opt-in by declaring groupId+artifactId
+        without specifying version. This keeps versions centralized.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.papermc.paper</groupId>
+                <artifactId>paper-api</artifactId>
+                <version>${paper-api.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.zaxxer</groupId>
+                <artifactId>HikariCP</artifactId>
+                <version>${hikaricp.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jetbrains</groupId>
+                <artifactId>annotations</artifactId>
+                <version>${annotations.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.yourname.threeseries</groupId>
+                <artifactId>threeseries-core</artifactId>
+                <version>${threeseries-core.version}</version>
+                <scope>provided</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <build>
         <pluginManagement>

@@ -1,111 +1,153 @@
-# 3 Series - Modular Minecraft Paper Plugin Ecosystem
+# Three Series — Modular Minecraft Plugin Ecosystem
 
-A foundational core plugin and API library for building modular Minecraft Paper plugins. **ThreeSeries** loads first on your server and provides shared utilities, database connections, player data caching, and messaging tools to all dependent (child) plugins.
+A central library/API core plugin for Paper servers that provides shared utilities, database connections, player data caching, and messaging tools to all dependent child plugins.
 
-## Project Structure
+## Repository Structure
 
 ```
 three-series/
-├── pom.xml                            # Maven multi-module parent
-├── settings.gradle.kts                # Gradle multi-module settings (alternative)
-├── build.gradle.kts                   # Gradle root config (alternative)
-├── threeseries-core/                  # Core API plugin (main JAR)
-│   ├── pom.xml                        # Maven build for core
-│   ├── build.gradle.kts               # Gradle build for core (alternative)
+├── pom.xml                              # Parent POM (shared config, dependency management)
+├── build.gradle.kts                     # Root Gradle build
+├── settings.gradle.kts                  # Gradle module includes
+├── gradle.properties
+│
+├── threeseries-core/                    # ★ Core API Plugin
+│   ├── pom.xml                          #   Version: 1.0.0-SNAPSHOT
+│   ├── build.gradle.kts
 │   └── src/main/
 │       ├── java/com/yourname/threeseries/
-│       │   ├── ThreeSeries.java
-│       │   ├── ThreeSeriesBootstrap.java
-│       │   ├── ThreeSeriesLoader.java
+│       │   ├── ThreeSeries.java                 # Main plugin class
+│       │   ├── ThreeSeriesBootstrap.java         # Bootstrap lifecycle
+│       │   ├── ThreeSeriesLoader.java            # Classpath loader
 │       │   ├── api/
-│       │   │   ├── ThreeSeriesAPI.java
-│       │   │   └── impl/ThreeSeriesAPIImpl.java
+│       │   │   ├── ThreeSeriesAPI.java           # Public API interface
+│       │   │   └── impl/ThreeSeriesAPIImpl.java  # API implementation
+│       │   ├── config/ConfigManager.java         # YAML config handler
+│       │   ├── database/DatabaseManager.java     # HikariCP connection pool
 │       │   ├── player/
-│       │   │   ├── ThreeSeriesPlayer.java
-│       │   │   └── PlayerManager.java
-│       │   ├── database/
-│       │   │   └── DatabaseManager.java
-│       │   ├── config/
-│       │   │   └── ConfigManager.java
-│       │   └── util/
-│       │       └── Messenger.java
+│       │   │   ├── ThreeSeriesPlayer.java        # Cached player profile
+│       │   │   └── PlayerManager.java            # Async player data manager
+│       │   └── util/Messenger.java               # MiniMessage wrapper
 │       └── resources/
 │           ├── paper-plugin.yml
 │           └── config.yml
-└── threeseries-example-module/        # Example child plugin
-    ├── pom.xml                        # Maven build for example module
-    ├── build.gradle.kts               # Gradle build for example module (alternative)
-    └── src/main/
-        ├── java/com/yourname/examplemodule/
-        │   ├── ExampleModule.java
-        │   └── ExampleModuleBootstrap.java
-        └── resources/
-            └── paper-plugin.yml
+│
+└── plugins/                             # ★ Child Plugins Directory
+    ├── pom.xml                          #   Aggregator POM (lists all child modules)
+    │
+    └── threeseries-example-module/      #   Example Child Plugin
+        ├── pom.xml                      #   Version: 1.0.0-SNAPSHOT (independent!)
+        ├── build.gradle.kts
+        └── src/main/
+            ├── java/com/yourname/examplemodule/
+            │   ├── ExampleModule.java            # Main plugin class
+            │   └── ExampleModuleBootstrap.java   # Brigadier /hello command
+            └── resources/
+                └── paper-plugin.yml
 ```
 
-## Requirements
+## Adding a New Child Plugin
 
-- **Minecraft:** Paper 1.21.11+ (compatible with all 1.21.x and newer)
-- **Java:** JDK 21+ (Maven compiles with Java 21 target)
-- **Build System:** Maven 3.9+ (or Gradle 8.12+)
+1. **Create the folder:** `plugins/my-new-plugin/`
+2. **Add `pom.xml`** with its own `<version>` (see template below)
+3. **Register it** in `plugins/pom.xml` under `<modules>`
+4. **Register it** in `settings.gradle.kts` via `include("plugins:my-new-plugin")`
+5. **Build it!**
 
-## Building
+### Child Plugin POM Template
 
-Both Maven and Gradle builds are supported. Use whichever you prefer.
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
 
-### With Maven
+    <parent>
+        <groupId>com.yourname.threeseries</groupId>
+        <artifactId>three-series-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
 
-#### Build all modules:
+    <artifactId>my-new-plugin</artifactId>
+    <version>1.0.0-SNAPSHOT</version>  <!-- YOUR OWN VERSION -->
+    <name>My New Plugin</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.yourname.threeseries</groupId>
+            <artifactId>threeseries-core</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>MyNewPlugin-${project.version}</finalName>
+    </build>
+</project>
+```
+
+## Build Commands
+
+### Maven
+
 ```bash
+# Build everything (core + all plugins)
+mvn clean package
+
+# Build ONLY the core
+mvn clean package -pl threeseries-core
+
+# Build ONE specific plugin (with dependencies)
+mvn clean package -pl plugins/threeseries-example-module -am
+
+# Install everything to local Maven repo
+mvn clean install
+
+# Build a plugin standalone (from its own directory)
+# NOTE: Requires core to be installed first (mvn install on core)
+cd plugins/threeseries-example-module
 mvn clean package
 ```
 
-#### Build only the core plugin:
-```bash
-mvn clean package -pl threeseries-core -am
-```
-
-#### Build only the example module:
-```bash
-mvn clean package -pl threeseries-example-module -am
-```
-
-#### Skip tests:
-```bash
-mvn clean package -DskipTests
-```
-
-#### Install to local repository (useful for local development):
-```bash
-mvn clean install
-```
-
-### With Gradle (alternative)
+### Gradle
 
 ```bash
-./gradlew build
+# Build everything
 ./gradlew shadowJar
+
+# Build only the core
+./gradlew :threeseries-core:shadowJar
+
+# Build only one plugin
+./gradlew :plugins:threeseries-example-module:shadowJar
+
+# Run a local Paper test server
 ./gradlew :threeseries-core:runServer
 ```
-
-## Installation
-
-1. Build the project using `mvn clean package`
-2. Copy `threeseries-core/target/ThreeSeries-1.0.0-SNAPSHOT.jar` to your server's `/plugins` folder
-3. Copy `threeseries-example-module/target/ExampleModule-1.0.0-SNAPSHOT.jar` to `/plugins` (optional, for testing)
-4. Start the server - ThreeSeries will load first and initialize the database
-5. Configure `plugins/ThreeSeries/config.yml` as needed
 
 ## Output JARs
 
 | Module | Maven Output | Gradle Output |
 |--------|-------------|---------------|
-| Core Plugin | `threeseries-core/target/ThreeSeries-1.0.0-SNAPSHOT.jar` | `threeseries-core/build/libs/ThreeSeries-*.jar` |
-| Example Module | `threeseries-example-module/target/ExampleModule-1.0.0-SNAPSHOT.jar` | `threeseries-example-module/build/libs/ExampleModule-*.jar` |
+| Core | `threeseries-core/target/ThreeSeries-*.jar` | `threeseries-core/build/libs/ThreeSeries-*.jar` |
+| Example | `plugins/threeseries-example-module/target/ExampleModule-*.jar` | `plugins/threeseries-example-module/build/libs/ExampleModule-*.jar` |
 
-## Using ThreeSeries in Your Plugin
+## Technical Details
 
-### 1. Maven dependency in your `pom.xml`:
+- **Target Platform:** Paper API 1.21.11+ (`api-version: '1.21'`)
+- **Java:** Toolchain 25 → bytecode target 21 (`--release 21`)
+- **Core features:** HikariCP (SQLite/MySQL), MiniMessage, async player cache, YAML config
+- **Child plugins** depend on core via `provided` scope — core JAR must be in `/plugins` at runtime
+
+## Using the Core in External Projects
+
+After `mvn install`, any project can depend on the core:
+
 ```xml
 <dependency>
     <groupId>com.yourname.threeseries</groupId>
@@ -114,66 +156,3 @@ mvn clean install
     <scope>provided</scope>
 </dependency>
 ```
-
-### 2. Gradle dependency (alternative):
-```kotlin
-dependencies {
-    compileOnly(project(":threeseries-core"))
-    // or if using a published JAR:
-    // compileOnly(files("libs/ThreeSeries-1.0.0.jar"))
-}
-```
-
-### 3. Configure `paper-plugin.yml`:
-```yaml
-dependencies:
-  server:
-    ThreeSeries:
-      load: BEFORE
-      required: true
-      join-classpath: true
-```
-
-### 4. Access the API in your code:
-```java
-// Via static accessor
-ThreeSeriesAPI api = ThreeSeries.getAPI();
-
-// Via ServicesManager (recommended)
-ThreeSeriesAPI api = Bukkit.getServicesManager().load(ThreeSeriesAPI.class);
-
-// Send a formatted message
-api.sendMessage(player, "<green>Hello from your child plugin!");
-
-// Get a player's cached profile
-ThreeSeriesPlayer profile = api.getPlayer(player);
-```
-
-## Features
-
-### Messaging Utility
-- Wraps Kyori Adventure's `MiniMessage` with configurable prefix
-- Helper methods: `send(Player, String)`, `broadcast(String)`, `sendActionBar(Player, String)`
-- Legacy serialization support for logging
-
-### Player Data Caching
-- `ThreeSeriesPlayer` objects with async load/unload on join/quit
-- Automatic database persistence via HikariCP
-- Child plugins can store custom data via `serializedData` field
-
-### Database Manager
-- HikariCP connection pooling
-- SQLite by default, MySQL/MariaDB support
-- Shared connection pool accessible by all child plugins
-
-### Configuration Manager
-- Clean YAML configuration handler
-- Default saving and reload support
-
-## API Reference
-
-See `ThreeSeriesAPI.java` for the complete API interface documentation.
-
-## License
-
-This project is provided as-is for use in Minecraft server development.
