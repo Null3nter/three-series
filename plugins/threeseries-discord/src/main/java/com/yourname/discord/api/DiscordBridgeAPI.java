@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 public interface DiscordBridgeAPI {
 
     /** Whether the Discord bot is fully connected. */
-    boolean isEnabled();
+    boolean isConnected();
 
     /** The underlying JDA instance (for advanced use). */
     @Nullable JDA getJDA();
