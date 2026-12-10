@@ -18,21 +18,25 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 
 /**
  * Manages player data caching, loading, and saving.
  * Automatically loads player profiles asynchronously on join and saves on quit.
+ * Child plugins may attach extra per-player data via {@link PlayerDataExtension}.
  */
 public class PlayerManager implements Listener {
 
     private final ThreeSeries plugin;
     private final DatabaseManager databaseManager;
     private final Map<UUID, ThreeSeriesPlayer> playerCache;
+    private final List<PlayerDataExtension> extensions = new CopyOnWriteArrayList<>();
 
     public PlayerManager(@NotNull ThreeSeries plugin, @NotNull DatabaseManager databaseManager) {
         this.plugin = plugin;
@@ -40,27 +44,33 @@ public class PlayerManager implements Listener {
         this.playerCache = new ConcurrentHashMap<>();
     }
 
-    /**
-     * Initializes the player manager: creates tables and registers event listeners.
-     */
     public void initialize() {
         createTables();
         Bukkit.getPluginManager().registerEvents(this, plugin);
         plugin.getLogger().info("PlayerManager initialized.");
     }
 
-    /**
-     * Shuts down the player manager, saving all dirty profiles.
-     */
     public void shutdown() {
-        // Save all dirty profiles synchronously on shutdown
         for (ThreeSeriesPlayer profile : playerCache.values()) {
-            if (profile.isDirty()) {
-                savePlayerSync(profile);
-            }
+            if (profile.isDirty()) savePlayerSync(profile);
         }
         playerCache.clear();
         plugin.getLogger().info("PlayerManager shut down, all profiles saved.");
+    }
+
+    /**
+     * Registers an extension that wants to persist per-player data.
+     * {@link PlayerDataExtension#prepare(DatabaseManager)} is called once to create tables;
+     * load/save are invoked during async load and quit.
+     */
+    public void registerExtension(@NotNull PlayerDataExtension ext) {
+        try {
+            ext.prepare(databaseManager);
+            extensions.add(ext);
+            plugin.getLogger().info("Registered player data extension: " + ext.id());
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.SEVERE, "Failed to prepare extension " + ext.id(), e);
+        }
     }
 
     private void createTables() {
@@ -106,12 +116,6 @@ public class PlayerManager implements Listener {
         }
     }
 
-    /**
-     * Loads a player's profile asynchronously from the database.
-     *
-     * @param player The player to load
-     * @return A CompletableFuture that completes with the loaded profile
-     */
     public @NotNull CompletableFuture<ThreeSeriesPlayer> loadPlayerAsync(@NotNull Player player) {
         return CompletableFuture.supplyAsync(() -> {
             try (Connection conn = databaseManager.getConnection();
@@ -120,19 +124,23 @@ public class PlayerManager implements Listener {
                  )) {
                 ps.setString(1, player.getUniqueId().toString());
                 try (ResultSet rs = ps.executeQuery()) {
+                    ThreeSeriesPlayer profile;
                     if (rs.next()) {
-                        ThreeSeriesPlayer profile = new ThreeSeriesPlayer(rs);
+                        profile = new ThreeSeriesPlayer(rs);
                         profile.setLastKnownName(player.getName());
                         profile.setLastJoinTime(Instant.now().toEpochMilli());
                         profile.markDirty();
-                        return profile;
                     } else {
-                        // New player - create profile
-                        ThreeSeriesPlayer profile = new ThreeSeriesPlayer(player.getUniqueId(), player.getName());
+                        profile = new ThreeSeriesPlayer(player.getUniqueId(), player.getName());
                         profile.setLastJoinTime(Instant.now().toEpochMilli());
                         savePlayerSync(profile);
-                        return profile;
                     }
+                    // Load extensions
+                    for (PlayerDataExtension ext : extensions) {
+                        try { ext.load(profile, conn); }
+                        catch (SQLException e) { plugin.getLogger().log(Level.WARNING, "Extension " + ext.id() + " load failed for " + player.getName(), e); }
+                    }
+                    return profile;
                 }
             } catch (SQLException e) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to load player " + player.getName(), e);
@@ -141,28 +149,13 @@ public class PlayerManager implements Listener {
         });
     }
 
-    /**
-     * Saves a player's profile asynchronously to the database.
-     *
-     * @param profile The profile to save
-     * @return A CompletableFuture that completes when the save is done
-     */
     public @NotNull CompletableFuture<Void> savePlayerAsync(@NotNull ThreeSeriesPlayer profile) {
-        if (!profile.isDirty()) {
-            return CompletableFuture.completedFuture(null);
-        }
+        if (!profile.isDirty()) return CompletableFuture.completedFuture(null);
         return CompletableFuture.runAsync(() -> savePlayerSync(profile));
     }
 
-    /**
-     * Saves a player's profile synchronously to the database.
-     *
-     * @param profile The profile to save
-     */
     public void savePlayerSync(@NotNull ThreeSeriesPlayer profile) {
-        if (!profile.isDirty()) {
-            return;
-        }
+        if (!profile.isDirty()) return;
         try (Connection conn = databaseManager.getConnection();
              PreparedStatement ps = conn.prepareStatement("""
                  INSERT INTO threeseries_players (uuid, last_name, first_join, last_join, last_quit, playtime, data)
@@ -182,39 +175,21 @@ public class PlayerManager implements Listener {
             ps.setLong(6, profile.getPlayTimeMillis());
             ps.setString(7, profile.getSerializedData());
             ps.executeUpdate();
+            // Save extensions with their own connections
+            for (PlayerDataExtension ext : extensions) {
+                try (Connection c = databaseManager.getConnection()) {
+                    ext.save(profile, c);
+                } catch (SQLException e) {
+                    plugin.getLogger().log(Level.WARNING, "Extension " + ext.id() + " save failed for " + profile.getUuid(), e);
+                }
+            }
             profile.markClean();
         } catch (SQLException e) {
             plugin.getLogger().log(Level.SEVERE, "Failed to save player " + profile.getUuid(), e);
         }
     }
 
-    /**
-     * Gets a cached player profile by UUID.
-     *
-     * @param uuid The player's UUID
-     * @return The cached ThreeSeriesPlayer, or null if not cached
-     */
-    @Nullable
-    public ThreeSeriesPlayer getPlayer(@NotNull UUID uuid) {
-        return playerCache.get(uuid);
-    }
-
-    /**
-     * Gets the number of cached player profiles.
-     *
-     * @return The cache size
-     */
-    public int getCacheSize() {
-        return playerCache.size();
-    }
-
-    /**
-     * Gets an unmodifiable view of the player cache.
-     *
-     * @return Map of cached players
-     */
-    @NotNull
-    public Map<UUID, ThreeSeriesPlayer> getCachedPlayers() {
-        return Map.copyOf(playerCache);
-    }
+    @Nullable public ThreeSeriesPlayer getPlayer(@NotNull UUID uuid) { return playerCache.get(uuid); }
+    public int getCacheSize() { return playerCache.size(); }
+    @NotNull public Map<UUID, ThreeSeriesPlayer> getCachedPlayers() { return Map.copyOf(playerCache); }
 }
