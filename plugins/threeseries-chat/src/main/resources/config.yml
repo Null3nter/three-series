@@ -1,0 +1,21 @@
+chat:
+  # Radius in blocks for local chat. 0 disables local-only (global only).
+  local-radius: 100
+  # Prefix used in chat for global messages (player types "!message" to broadcast global)
+  global-prefix: "!"
+  # Default hover card layout
+  hover:
+    show-balance: true
+    show-playtime: true
+    show-discord: true
+  # @mention highlighting
+  mentions:
+    enabled: true
+    color: "<yellow><bold>"
+    sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+  # Permission -> prefix mapping (checked top-down)
+  prefixes:
+    admin: "<red><bold>[Admin]</bold> "
+    mod: "<blue><bold>[Mod]</bold> "
+    vip: "<gold><bold>[VIP]</bold> "
+    default: "<gray>"

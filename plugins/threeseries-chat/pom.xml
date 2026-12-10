@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent><groupId>com.yourname.threeseries</groupId><artifactId>three-series-parent</artifactId><version>1.0.0-SNAPSHOT</version><relativePath>../../pom.xml</relativePath></parent>
+    <artifactId>threeseries-chat</artifactId><version>1.0.0-SNAPSHOT</version>
+    <name>3Series-Chat</name>
+    <description>Chat formatting, hover cards, local/global channels, and @mentions</description>
+    <dependencies>
+        <dependency><groupId>io.papermc.paper</groupId><artifactId>paper-api</artifactId></dependency>
+        <dependency><groupId>com.yourname.threeseries</groupId><artifactId>threeseries-core</artifactId></dependency>
+    </dependencies>
+    <build><finalName>ThreeSeries-Chat-${project.version}</finalName></build>
+</project>
