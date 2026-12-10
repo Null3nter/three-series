@@ -4,5 +4,10 @@ include("threeseries-core")
 
 // Child plugins live under plugins/
 include("plugins:threeseries-example-module")
-// Add more plugins here as you create them:
-// include("plugins:my-new-plugin")
+include("plugins:threeseries-gui")
+include("plugins:threeseries-menu")
+include("plugins:threeseries-chat")
+include("plugins:threeseries-essentials")
+include("plugins:threeseries-economy")
+include("plugins:threeseries-punishments")
+include("plugins:threeseries-discord")
