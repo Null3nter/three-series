@@ -35,8 +35,10 @@ public class ExampleModuleBootstrap implements PluginBootstrap {
             final MiniMessage mm = MiniMessage.miniMessage();
 
             // Register the /hello command
+            // NOTE: Commands.literal() and Commands.argument() are STATIC methods
+            // on the Commands interface — they must be called on the type, not an instance.
             commands.register(
-                    commands.literal("hello")
+                    Commands.literal("hello")
                             .executes(ctx -> {
                                 if (!(ctx.getSource().getSender() instanceof Player player)) {
                                     ctx.getSource().getSender().sendMessage(
@@ -46,9 +48,9 @@ public class ExampleModuleBootstrap implements PluginBootstrap {
                                 }
                                 return executeHello(player);
                             })
-                            .then(commands.argument("target",
+                            .then(Commands.argument("target",
                                             ArgumentTypes.players())
-                                    .requires(source -> source.getSource().getSender().hasPermission("examplemodule.hello.others"))
+                                    .requires(source -> source.getSender().hasPermission("examplemodule.hello.others"))
                                     .executes(ctx -> {
                                         PlayerSelectorArgumentResolver resolver = ctx.getArgument("target",
                                                 PlayerSelectorArgumentResolver.class);
