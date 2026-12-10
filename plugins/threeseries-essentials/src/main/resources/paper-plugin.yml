@@ -1,0 +1,20 @@
+api-version: '1.21'
+name: ThreeSeriesEssentials
+version: '${version}'
+main: com.yourname.essentials.EssentialsPlugin
+bootstrapper: com.yourname.essentials.EssentialsBootstrap
+description: Homes, warps, spawn, TPA
+author: YourName
+website: https://github.com/Null3nter/three-series
+dependencies:
+  server:
+    ThreeSeries:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    ThreeSeriesGUI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+provides:
+  - ThreeSeriesEssentials
