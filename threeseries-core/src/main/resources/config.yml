@@ -30,3 +30,30 @@ messaging:
 player-cache:
   enabled: true
   cache-expire-minutes: 30
+
+# Sounds (used by SoundManager — child plugins may add their own keys here)
+sounds:
+  ui-open:
+    type: BLOCK_CHEST_OPEN
+    volume: 0.8
+    pitch: 1.2
+  ui-close:
+    type: BLOCK_CHEST_CLOSE
+    volume: 0.8
+    pitch: 1.0
+  ui-click:
+    type: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.0
+  teleport:
+    type: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
+  success:
+    type: ENTITY_PLAYER_LEVELUP
+    volume: 1.0
+    pitch: 1.5
+  error:
+    type: BLOCK_NOTE_BLOCK_BASS
+    volume: 1.0
+    pitch: 0.5
