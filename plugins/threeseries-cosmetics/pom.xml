@@ -18,6 +18,12 @@
     <description>Secondary Core: Cosmetic Registry, Wardrobe GUI, Resource Pack API</description>
 
     <dependencies>
+        <!-- Paper API (required for Bukkit/Paper classes) -->
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+        </dependency>
+
         <!-- ThreeSeries Core (Primary) -->
         <dependency>
             <groupId>com.yourname.threeseries</groupId>
