@@ -7,6 +7,8 @@ import com.yourname.cosmetics.storage.CosmeticStorage;
 import com.yourname.cosmetics.gui.WardrobeMenu;
 import com.yourname.cosmetics.listener.PlayerListener;
 import com.yourname.threeseries.api.ThreeSeriesAPI;
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -31,8 +33,8 @@ public class CosmeticsPlugin extends JavaPlugin {
     public void onEnable() {
         instance = this;
         
-        // Get core API
-        coreAPI = ThreeSeriesAPI.get();
+        // Get core API via ServicesManager
+        coreAPI = Bukkit.getServicesManager().load(ThreeSeriesAPI.class);
         if (coreAPI == null) {
             getLogger().severe("3Series Core not found! Disabling...");
             getServer().getPluginManager().disablePlugin(this);
@@ -51,24 +53,21 @@ public class CosmeticsPlugin extends JavaPlugin {
         // Register listeners
         getServer().getPluginManager().registerEvents(new PlayerListener(this, equipManager), this);
         
-        // Register wardrobe menu
-        coreAPI.getGuiManager().registerMenu("wardrobe", new WardrobeMenu(this, registry, equipManager));
-        
         // Expose API via ServicesManager
         getServer().getServicesManager().register(
             CosmeticsAPI.class,
             new CosmeticsAPIImpl(),
             this,
-            org.bukkit.plugin.ServicePriority.Normal
+            ServicePriority.Normal
         );
         
-        coreAPI.getMessenger().log("<green>3Series-Cosmetics enabled!");
+        getLogger().info("3Series-Cosmetics enabled!");
     }
 
     @Override
     public void onDisable() {
         if (coreAPI != null) {
-            coreAPI.getMessenger().log("<red>3Series-Cosmetics disabled!");
+            getLogger().info("3Series-Cosmetics disabled!");
         }
     }
 
