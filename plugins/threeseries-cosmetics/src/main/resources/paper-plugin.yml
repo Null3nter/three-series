@@ -1,0 +1,21 @@
+name: 3Series-Cosmetics
+version: '1.0.0-SNAPSHOT'
+main: com.yourname.cosmetics.CosmeticsPlugin
+api-version: '1.21'
+description: Secondary Core - Cosmetic Registry, Wardrobe GUI, Resource Pack API
+author: YourName
+
+dependencies:
+  server:
+    ThreeSeries:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    3Series-GUI:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    ProtocolLib:
+      load: BEFORE
+      required: false
+      join-classpath: true

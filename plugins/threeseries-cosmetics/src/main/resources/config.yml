@@ -1,0 +1,22 @@
+# 3Series-Cosmetics Configuration
+
+database:
+  table-prefix: "cosmetics_"
+
+wardrobe:
+  title: "<gradient:#FFD700:#FFA500>Cosmetics Wardrobe</gradient>"
+  rows: 6
+
+rendering:
+  particle-quality: HIGH
+  update-interval-ticks: 20
+
+defaults:
+  - "hat_basic"
+  - "trail_none"
+  - "pet_none"
+
+resource-pack:
+  enabled: false
+  url: ""
+  sha1: ""

@@ -1,0 +1,21 @@
+# Custom Cosmetics Configuration
+# Server owners can add their own cosmetics here using CustomModelData
+
+hats:
+  example_hat:
+    name: "<gold>Example Hat</gold>"
+    material: "DIAMOND_HELMET"
+    custom-model-data: 1001
+    permission: "cosmetics.hat.example"
+
+trails:
+  example_trail:
+    name: "<aqua>Example Trail</aqua>"
+    particle: "SOUL_FIRE_FLAME"
+    permission: "cosmetics.trail.example"
+
+tags:
+  example_tag:
+    name: "<red>[VIP]</red>"
+    prefix: "<red>[VIP]</red> "
+    permission: "cosmetics.tag.example"
