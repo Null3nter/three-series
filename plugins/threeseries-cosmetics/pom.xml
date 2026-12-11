@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.yourname.threeseries</groupId>
+        <artifactId>three-series-plugins</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>threeseries-cosmetics</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>3Series-Cosmetics</name>
+    <description>Secondary Core: Cosmetic Registry, Wardrobe GUI, Resource Pack API</description>
+
+    <dependencies>
+        <!-- Core Plugin -->
+        <dependency>
+            <groupId>com.yourname.threeseries</groupId>
+            <artifactId>threeseries-core</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- GUI Engine -->
+        <dependency>
+            <groupId>com.yourname.threeseries</groupId>
+            <artifactId>threeseries-gui</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>
