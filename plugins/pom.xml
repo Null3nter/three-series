@@ -36,5 +36,8 @@
 
         <!-- Discord bridge -->
         <module>threeseries-discord</module>
+
+        <!-- Secondary Core: Cosmetics Engine -->
+        <module>threeseries-cosmetics</module>
     </modules>
 </project>
