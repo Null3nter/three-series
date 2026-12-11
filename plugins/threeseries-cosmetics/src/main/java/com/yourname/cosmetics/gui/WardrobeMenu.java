@@ -6,9 +6,14 @@ import com.yourname.cosmetics.api.CosmeticType;
 import com.yourname.cosmetics.registry.CosmeticRegistry;
 import com.yourname.cosmetics.equip.EquipManager;
 import com.yourname.threeseries.gui.Menu;
+import com.yourname.threeseries.gui.ItemBuilder;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+
 import java.util.List;
 
 /**
@@ -21,20 +26,25 @@ public class WardrobeMenu extends Menu {
     private final CosmeticRegistry registry;
     private final EquipManager equipManager;
     
-    public WardrobeMenu(CosmeticsPlugin plugin, CosmeticRegistry registry, EquipManager equipManager) {
-        super("wardrobe", 54, "<gradient:#FFD700:#FFA500>Cosmetics Wardrobe</gradient>");
+    public WardrobeMenu(@NotNull Player player, CosmeticsPlugin plugin, CosmeticRegistry registry, EquipManager equipManager) {
+        super(player);
         this.plugin = plugin;
         this.registry = registry;
         this.equipManager = equipManager;
     }
     
     @Override
-    public void open(Player player) {
-        buildInventory();
-        player.openInventory(getInventory());
+    public @NotNull Component title() {
+        return Component.text("Cosmetics Wardrobe");
     }
     
-    private void buildInventory() {
+    @Override
+    public int size() {
+        return 54;
+    }
+    
+    @Override
+    public void setup() {
         // Category buttons
         setItem(10, createCategoryButton(Material.DIAMOND_HELMET, "Hats", CosmeticType.HAT));
         setItem(12, createCategoryButton(Material.FEATHER, "Trails", CosmeticType.TRAIL));
@@ -44,26 +54,43 @@ public class WardrobeMenu extends Menu {
         setItem(30, createCategoryButton(Material.NAME_TAG, "Tags", CosmeticType.TAG));
         
         // Info panel
-        setItem(49, plugin.getCoreAPI().getItemBuilder()
-                .material(Material.BOOK)
-                .name("<gold>Wardrobe Info</gold>")
-                .lore("<gray>Equip cosmetics to customize")
-                .lore("<gray>your appearance!")
-                .lore("")
-                .lore("<yellow>Total Cosmetics: <white>" + registry.size())
+        setItem(49, new ItemBuilder(Material.BOOK)
+                .name(Component.text("Wardrobe Info"))
+                .lore(Component.text("Equip cosmetics to customize"))
+                .lore(Component.text("your appearance!"))
+                .lore(Component.text(""))
+                .lore(Component.text("Total Cosmetics: " + registry.size()))
                 .build());
+    }
+    
+    @Override
+    public void handleClick(@NotNull InventoryClickEvent event) {
+        // Handle category clicks here
+        int slot = event.getSlot();
+        switch (slot) {
+            case 10 -> openCategory(CosmeticType.HAT);
+            case 12 -> openCategory(CosmeticType.TRAIL);
+            case 14 -> openCategory(CosmeticType.WING);
+            case 16 -> openCategory(CosmeticType.PET);
+            case 28 -> openCategory(CosmeticType.KILL_EFFECT);
+            case 30 -> openCategory(CosmeticType.TAG);
+        }
+    }
+    
+    private void openCategory(CosmeticType type) {
+        // TODO: Open category-specific menu
+        getPlayer().closeInventory();
     }
     
     private ItemStack createCategoryButton(Material material, String name, CosmeticType type) {
         List<Cosmetic> cosmetics = registry.getByType(type);
         int count = cosmetics.size();
         
-        return plugin.getCoreAPI().getItemBuilder()
-                .material(material)
-                .name("<gradient:#5555FF:#AA55FF>" + name + "</gradient>")
-                .lore("<gray>Click to view and equip")
-                .lore("")
-                .lore("<yellow>Available: <white>" + count)
+        return new ItemBuilder(material)
+                .name(Component.text(name))
+                .lore(Component.text("Click to view and equip"))
+                .lore(Component.text(""))
+                .lore(Component.text("Available: " + count))
                 .build();
     }
     
