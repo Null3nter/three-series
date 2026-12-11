@@ -21,7 +21,6 @@ public class CosmeticsPlugin extends JavaPlugin {
     public void onEnable() {
         instance = this;
         
-        // Get core API
         coreAPI = ThreeSeriesAPI.get();
         if (coreAPI == null) {
             getLogger().severe("3Series Core not found! Disabling...");
@@ -29,22 +28,13 @@ public class CosmeticsPlugin extends JavaPlugin {
             return;
         }
 
-        // Initialize storage
         storage = new CosmeticStorage(coreAPI.getDatabaseManager());
-        
-        // Initialize registry
         registry = new CosmeticRegistry();
-        
-        // Initialize equip manager
         equipManager = new EquipManager(this, storage, registry);
         
-        // Register listeners
         getServer().getPluginManager().registerEvents(new PlayerListener(this, equipManager), this);
-        
-        // Register wardrobe menu
         coreAPI.getGuiManager().registerMenu("wardrobe", new WardrobeMenu(this, registry, equipManager));
         
-        // Expose API via ServicesManager
         getServer().getServicesManager().register(
             CosmeticsAPI.class,
             new CosmeticsAPIImpl(),
