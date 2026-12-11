@@ -1,21 +1,27 @@
 # 3Series-Cosmetics Configuration
+# Secondary Core Plugin
 
+# Database settings (uses ThreeSeries connection pool)
 database:
   table-prefix: "cosmetics_"
 
+# Wardrobe GUI settings
 wardrobe:
   title: "<gradient:#FFD700:#FFA500>Cosmetics Wardrobe</gradient>"
   rows: 6
-
+  
+# Cosmetic rendering settings
 rendering:
-  particle-quality: HIGH
+  particle-quality: HIGH  # LOW, MEDIUM, HIGH
   update-interval-ticks: 20
-
+  
+# Default cosmetics (unlocked for all players)
 defaults:
   - "hat_basic"
   - "trail_none"
   - "pet_none"
-
+  
+# Resource pack settings
 resource-pack:
   enabled: false
   url: ""

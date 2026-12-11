@@ -1,6 +1,7 @@
 # Custom Cosmetics Configuration
-# Server owners can add their own cosmetics here using CustomModelData
+# Server owners can add their own cosmetics here using CustomModelData or ItemModel (1.21.4+)
 
+# Example: Custom hat
 hats:
   example_hat:
     name: "<gold>Example Hat</gold>"
@@ -8,12 +9,14 @@ hats:
     custom-model-data: 1001
     permission: "cosmetics.hat.example"
 
+# Example: Custom trail
 trails:
   example_trail:
     name: "<aqua>Example Trail</aqua>"
     particle: "SOUL_FIRE_FLAME"
     permission: "cosmetics.trail.example"
 
+# Example: Custom tag
 tags:
   example_tag:
     name: "<red>[VIP]</red>"

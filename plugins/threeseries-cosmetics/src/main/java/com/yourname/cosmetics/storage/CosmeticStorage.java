@@ -5,16 +5,21 @@ import com.yourname.threeseries.database.DatabaseManager;
 import java.sql.*;
 import java.util.*;
 
+/**
+ * SQL storage for cosmetic unlocks and equipped selections
+ */
 public class CosmeticStorage {
+    
     private final DatabaseManager db;
-
+    
     public CosmeticStorage(DatabaseManager db) {
         this.db = db;
         createTables();
     }
-
+    
     private void createTables() {
         try (Connection conn = db.getConnection()) {
+            // Unlocks table
             conn.prepareStatement(
                 "CREATE TABLE IF NOT EXISTS cosmetic_unlocks (" +
                 "player_uuid VARCHAR(36) NOT NULL, " +
@@ -22,7 +27,8 @@ public class CosmeticStorage {
                 "unlocked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
                 "PRIMARY KEY (player_uuid, cosmetic_id))"
             ).executeUpdate();
-
+            
+            // Equipped table
             conn.prepareStatement(
                 "CREATE TABLE IF NOT EXISTS cosmetic_equipped (" +
                 "player_uuid VARCHAR(36) NOT NULL, " +
@@ -34,7 +40,10 @@ public class CosmeticStorage {
             e.printStackTrace();
         }
     }
-
+    
+    /**
+     * Unlock a cosmetic for a player
+     */
     public boolean unlock(UUID playerId, String cosmeticId) {
         try (Connection conn = db.getConnection()) {
             PreparedStatement stmt = conn.prepareStatement(
@@ -48,7 +57,10 @@ public class CosmeticStorage {
             return false;
         }
     }
-
+    
+    /**
+     * Check if a player has unlocked a cosmetic
+     */
     public boolean isUnlocked(UUID playerId, String cosmeticId) {
         try (Connection conn = db.getConnection()) {
             PreparedStatement stmt = conn.prepareStatement(
@@ -63,7 +75,10 @@ public class CosmeticStorage {
             return false;
         }
     }
-
+    
+    /**
+     * Save equipped cosmetic for a player
+     */
     public void saveEquipped(UUID playerId, CosmeticType type, String cosmeticId) {
         try (Connection conn = db.getConnection()) {
             PreparedStatement stmt;
@@ -86,7 +101,10 @@ public class CosmeticStorage {
             e.printStackTrace();
         }
     }
-
+    
+    /**
+     * Load all equipped cosmetics for a player
+     */
     public Map<CosmeticType, String> loadEquipped(UUID playerId) {
         Map<CosmeticType, String> equipped = new HashMap<>();
         try (Connection conn = db.getConnection()) {

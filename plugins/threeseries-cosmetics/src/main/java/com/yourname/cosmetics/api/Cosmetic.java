@@ -2,14 +2,18 @@ package com.yourname.cosmetics.api;
 
 import org.bukkit.Material;
 
+/**
+ * Represents a cosmetic item that can be equipped by players
+ */
 public class Cosmetic {
+    
     private final String id;
     private final String name;
     private final CosmeticType type;
     private final Material displayMaterial;
     private final int customModelData;
     private final String permission;
-
+    
     public Cosmetic(String id, String name, CosmeticType type, Material displayMaterial, int customModelData, String permission) {
         this.id = id;
         this.name = name;
@@ -18,7 +22,7 @@ public class Cosmetic {
         this.customModelData = customModelData;
         this.permission = permission;
     }
-
+    
     public String getId() { return id; }
     public String getName() { return name; }
     public CosmeticType getType() { return type; }

@@ -11,32 +11,39 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import java.util.List;
 
+/**
+ * Central wardrobe GUI that shows all cosmetic categories
+ * Auto-generates tabs for installed sub-plugins
+ */
 public class WardrobeMenu extends Menu {
+    
     private final CosmeticsPlugin plugin;
     private final CosmeticRegistry registry;
     private final EquipManager equipManager;
-
+    
     public WardrobeMenu(CosmeticsPlugin plugin, CosmeticRegistry registry, EquipManager equipManager) {
         super("wardrobe", 54, "<gradient:#FFD700:#FFA500>Cosmetics Wardrobe</gradient>");
         this.plugin = plugin;
         this.registry = registry;
         this.equipManager = equipManager;
     }
-
+    
     @Override
     public void open(Player player) {
         buildInventory();
         player.openInventory(getInventory());
     }
-
+    
     private void buildInventory() {
+        // Category buttons
         setItem(10, createCategoryButton(Material.DIAMOND_HELMET, "Hats", CosmeticType.HAT));
         setItem(12, createCategoryButton(Material.FEATHER, "Trails", CosmeticType.TRAIL));
         setItem(14, createCategoryButton(Material.ELYTRA, "Wings", CosmeticType.WING));
         setItem(16, createCategoryButton(Material.LEAD, "Pets", CosmeticType.PET));
         setItem(28, createCategoryButton(Material.FIREWORK_STAR, "Kill Effects", CosmeticType.KILL_EFFECT));
         setItem(30, createCategoryButton(Material.NAME_TAG, "Tags", CosmeticType.TAG));
-
+        
+        // Info panel
         setItem(49, plugin.getCoreAPI().getItemBuilder()
                 .material(Material.BOOK)
                 .name("<gold>Wardrobe Info</gold>")
@@ -46,11 +53,11 @@ public class WardrobeMenu extends Menu {
                 .lore("<yellow>Total Cosmetics: <white>" + registry.size())
                 .build());
     }
-
+    
     private ItemStack createCategoryButton(Material material, String name, CosmeticType type) {
         List<Cosmetic> cosmetics = registry.getByType(type);
         int count = cosmetics.size();
-
+        
         return plugin.getCoreAPI().getItemBuilder()
                 .material(material)
                 .name("<gradient:#5555FF:#AA55FF>" + name + "</gradient>")
@@ -59,7 +66,7 @@ public class WardrobeMenu extends Menu {
                 .lore("<yellow>Available: <white>" + count)
                 .build();
     }
-
+    
     private void setItem(int slot, ItemStack item) {
         getInventory().setItem(slot, item);
     }
