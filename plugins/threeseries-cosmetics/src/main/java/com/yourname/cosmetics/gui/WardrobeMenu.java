@@ -17,8 +17,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Central wardrobe GUI that shows all cosmetic categories
- * Auto-generates tabs for installed sub-plugins
+ * Central wardrobe GUI that shows all cosmetic categories.
+ * Auto-generates tabs for installed sub-plugins.
  */
 public class WardrobeMenu extends Menu {
     
@@ -55,17 +55,16 @@ public class WardrobeMenu extends Menu {
         
         // Info panel
         setItem(49, new ItemBuilder(Material.BOOK)
-                .name(Component.text("Wardrobe Info"))
-                .lore(Component.text("Equip cosmetics to customize"))
-                .lore(Component.text("your appearance!"))
-                .lore(Component.text(""))
-                .lore(Component.text("Total Cosmetics: " + registry.size()))
+                .name("<white>Wardrobe Info")
+                .lore("<gray>Equip cosmetics to customize")
+                .lore("<gray>your appearance!")
+                .lore("")
+                .lore("<gray>Total Cosmetics: " + registry.size())
                 .build());
     }
     
     @Override
     public void handleClick(@NotNull InventoryClickEvent event) {
-        // Handle category clicks here
         int slot = event.getSlot();
         switch (slot) {
             case 10 -> openCategory(CosmeticType.HAT);
@@ -78,7 +77,6 @@ public class WardrobeMenu extends Menu {
     }
     
     private void openCategory(CosmeticType type) {
-        // TODO: Open category-specific menu
         getPlayer().closeInventory();
     }
     
@@ -87,10 +85,10 @@ public class WardrobeMenu extends Menu {
         int count = cosmetics.size();
         
         return new ItemBuilder(material)
-                .name(Component.text(name))
-                .lore(Component.text("Click to view and equip"))
-                .lore(Component.text(""))
-                .lore(Component.text("Available: " + count))
+                .name("<white>" + name)
+                .lore("<gray>Click to view and equip")
+                .lore("")
+                .lore("<gray>Available: " + count)
                 .build();
     }
     
